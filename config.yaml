@@ -1,0 +1,81 @@
+# Configuration de gesture-keys
+# Les touches s'écrivent comme « ctrl+shift+tab », « volumeup », « f5 »…
+# Ce sont des touches physiques en disposition QWERTY (ctrl+c, ctrl+v, ctrl+t sont identiques en AZERTY).
+
+camera:
+  index: 0          # /dev/video0
+  width: 640
+  height: 480
+  fps: 30
+  mirror: true      # effet miroir (comme dans un selfie)
+
+model: models/hand_landmarker.task
+min_confidence: 0.6
+
+start_armed: true
+# Maintenir la main grande ouverte ce nombre de secondes active/désactive la détection
+toggle_gesture: open_palm
+toggle_hold_s: 1.2
+
+# Nombre d'images consécutives pour valider une pose (≈ 30 images/s)
+stability_frames: 5
+
+# Poses statiques → raccourcis. « repeat » : intervalle de répétition si la pose est maintenue.
+# Poses disponibles : thumbs_up, thumbs_down, pinch_index, pinch_middle, v_sign,
+# index_up, pinky_up, index_pinky_up, four, open_palm, fist
+gestures:
+  thumbs_up:
+    keys: volumeup
+    repeat: 0.2
+  thumbs_down:
+    keys: volumedown
+    repeat: 0.2
+  pinch_index:          # pouce contre index
+    keys: ctrl+c
+  pinch_middle:         # pouce contre majeur
+    keys: ctrl+v
+  pinky_up:             # auriculaire seul levé
+    keys: ctrl+tab
+    repeat_delay: 0.7   # pause après le premier changement d'onglet…
+    repeat: 0.35        # …puis un onglet toutes les 0,35 s tant que le geste est tenu
+  index_pinky_up:       # index + auriculaire levés
+    keys: ctrl+shift+tab
+    repeat_delay: 0.7
+    repeat: 0.35
+  four:                 # main ouverte, pouce replié au centre (« 4 »)
+    hold: alt           # Alt reste enfoncé tant que le geste est tenu…
+    keys: tab           # …et Tab passe à la fenêtre suivante ; baisser la main valide
+    repeat_delay: 0.8
+    repeat: 0.6
+
+# Transitions rapides d'une pose à une autre → défilement
+# « closed » = les quatre doigts repliés (poing, pouce sorti ou non)
+# Le nombre de crans dépend de la vitesse des bouts des doigts indiqués dans « fingers ».
+transitions_max_s: 0.5      # délai max entre la pose de départ et celle d'arrivée
+transitions:
+  - from: v_sign            # index + majeur levés qui s'abaissent vite
+    to: closed
+    scroll: down
+    fingers: [index, middle]
+  - from: closed            # l'index seul qui se lève
+    to: index_up
+    scroll: up
+    fingers: [index]
+
+scroll:
+  gain: 0.6         # crans par (taille de main / seconde) : un geste vif ≈ 6 crans, un geste lent ≈ 1-2
+  min_speed: 1.5   # en dessous (tailles de main / s), le geste est ignoré (évite les faux départs)
+  min_notches: 1
+  max_notches: 15
+
+# Seuils de reconnaissance (valeurs par défaut dans src/gesture_keys/gestures.py)
+thresholds:
+  open_palm_straightness: 0.92   # ↑ = main ouverte plus stricte (doigts bien droits)
+  open_palm_extended_ratio: 1.22 # ↑ = doigts plus tendus exigés
+  thumb_up_vertical: 0.70        # ↑ = pouce levé plus difficile à déclencher (max 1.0)
+  thumb_up_clearance: 0.50      # pouce levé : marge du bout du pouce au-dessus du poing (négatif = tolérance)
+  thumb_up_side_fraction: 0.0    # pouce levé : part des points des doigts du bon côté du pouce (0 = non vérifié)
+  thumb_clearance: 0.10          # pouce baissé : le bout doit dépasser tous les autres doigts de ça
+  thumb_side_fraction: 0.80      # pouce baissé : part des points des doigts du bon côté du pouce
+  thumb_folded_ratio: 0.50       # « 4 » : distance max bout du pouce → centre de la paume
+  thumbs_up_fingers_side: left   # côté des doigts pour un pouce levé (main droite, image en miroir)
