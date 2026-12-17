@@ -1,0 +1,3 @@
+# Donne à l'utilisateur connecté (session locale) l'accès à /dev/uinput,
+# nécessaire pour créer les périphériques virtuels « Gesture Keyboard » et « Gesture Wheel ».
+KERNEL=="uinput", SUBSYSTEM=="misc", TAG+="uaccess", OPTIONS+="static_node=uinput"
