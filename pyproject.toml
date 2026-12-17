@@ -1,0 +1,27 @@
+[project]
+name = "gesture-keys"
+version = "0.1.0"
+description = "Contrôle clavier et molette par gestes de la main via webcam (uinput)"
+readme = "README.md"
+authors = [
+    { name = "Remi Genoux-Lubain", email = "remi.genouxlubain@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "evdev>=2.0.0",
+    "mediapipe>=1.4.0",
+    "opencv-python>=5.1.0.95",
+    "pyyaml>=6.0.5",
+]
+
+[project.scripts]
+gesture-keys = "gesture_keys.main:main"
+
+[build-system]
+requires = ["uv_build>=0.13.17,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
